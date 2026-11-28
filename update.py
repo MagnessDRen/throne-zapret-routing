@@ -1,11 +1,11 @@
 import os
 import json
+import copy
 import base64
 import urllib.request
 from pathlib import Path
 
 SOURCE = os.environ["UPSTREAM_URL"]
-OUTPUT = Path("routing.json")
 
 # Download upstream profile
 request = urllib.request.Request(
@@ -16,7 +16,7 @@ request = urllib.request.Request(
 with urllib.request.urlopen(request, timeout=30) as response:
     raw = response.read().decode("utf-8-sig").strip()
 
-# Support JSON and Throne share links
+# Decode Throne profile
 if raw.startswith("throne://route/"):
     raw = raw.removeprefix("throne://route/")
 
@@ -26,7 +26,7 @@ if not raw.startswith("{"):
 
 profile = json.loads(raw)
 
-# Validate upstream format
+# Validate upstream profile
 if profile.get("kind") != "throne-route-profile":
     raise ValueError("Invalid upstream profile")
 
@@ -38,17 +38,21 @@ rules = profile.get("rules")
 if not isinstance(rules, list) or not rules:
     raise ValueError("Upstream rules are missing")
 
+if not all(isinstance(rule, dict) for rule in rules):
+    raise ValueError("Invalid routing rules")
+
 if profile.get("default_outbound") != "direct":
     raise ValueError("Upstream default outbound changed")
 
-if not any(
-    isinstance(rule, dict)
-    and rule.get("outbound") == "proxy"
-    for rule in rules
-):
+if not any(rule.get("outbound") == "proxy" for rule in rules):
     raise ValueError("Upstream proxy rules are missing")
 
-# Zapret exceptions
+# Preserve the original profile
+original = copy.deepcopy(profile)
+
+# Create the Zapret profile
+zapret = copy.deepcopy(profile)
+
 exceptions = [
     {
         "action": "route",
@@ -74,25 +78,30 @@ while position < len(rules):
         break
     position += 1
 
-# Preserve all original rules
-profile["rules"] = (
+zapret["rules"] = (
     rules[:position]
     + exceptions
     + rules[position:]
 )
 
-profile["name"] = "Proxy Russia Blocked + Zapret"
+zapret["name"] = "Proxy Russia Blocked + Zapret"
 
-# Save validated configuration
-temporary = OUTPUT.with_suffix(".tmp")
+# Save both profiles
+def save_profile(filename, data):
+    output = Path(filename)
+    temporary = output.with_suffix(".tmp")
 
-temporary.write_text(
-    json.dumps(profile, indent=2, ensure_ascii=False) + "\n",
-    encoding="utf-8"
-)
+    temporary.write_text(
+        json.dumps(data, indent=2, ensure_ascii=False) + "\n",
+        encoding="utf-8"
+    )
 
-temporary.replace(OUTPUT)
+    temporary.replace(output)
+    print(f"Generated: {filename}")
 
-print("Profile generated successfully.")
-print(f"Original rules: {len(rules)}")
-print(f"Total rules: {len(profile['rules'])}")
+save_profile("routing-original.json", original)
+save_profile("routing.json", zapret)
+
+print(f"Original rules: {len(original['rules'])}")
+print(f"Zapret rules: {len(zapret['rules'])}")
+print("Both profiles generated successfully.")
