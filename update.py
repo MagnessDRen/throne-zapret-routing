@@ -67,6 +67,13 @@ exceptions = [
         "outbound": "direct",
         "rule_set": ["geosite-discord"],
         "type": "custom"
+    },
+    {
+        "action": "route",
+        "name": "TikTok via VPN",
+        "outbound": "proxy",
+        "rule_set": ["geosite-tiktok"],
+        "type": "custom"
     }
 ]
 
