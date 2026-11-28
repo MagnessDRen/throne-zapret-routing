@@ -1,0 +1,24 @@
+{
+  "default_outbound": "direct",
+  "kind": "throne-route-profile",
+  "name": "Proxy Russia Blocked",
+  "rules": [
+    {
+      "action": "hijack-dns",
+      "name": "imported rule #1",
+      "protocol": "dns",
+      "type": "custom"
+    },
+    {
+      "action": "route",
+      "name": "imported rule #2",
+      "outbound": "proxy",
+      "rule_set": [
+        "geoip-ru-blocked",
+        "geosite-ru-blocked"
+      ],
+      "type": "custom"
+    }
+  ],
+  "v": 1
+}
