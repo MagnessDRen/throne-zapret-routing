@@ -8,6 +8,10 @@ name: Update Throne routing profile
 permissions:
   contents: write
 
+concurrency:
+  group: routing-update
+  cancel-in-progress: false
+
 jobs:
   update:
     runs-on: ubuntu-latest
@@ -21,19 +25,33 @@ jobs:
         with:
           python-version: '3.12'
 
-      - name: Generate routing profile
+      - name: Generate routing profiles
         env:
           UPSTREAM_URL: ${{ vars.UPSTREAM_URL }}
         run: python update.py
 
+      - name: Monthly keepalive
+        if: ${{ always() }}
+        run: |
+          date -u +%Y-%m > keepalive.txt
+
       - name: Publish changes
+        if: ${{ always() }}
+        env:
+          JOB_STATUS: ${{ job.status }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add routing.json
+
+          git add keepalive.txt
+
+          if [ "$JOB_STATUS" = "success" ]; then
+            git add routing.json routing-original.json
+          fi
+
           if git diff --cached --quiet; then
             echo "No changes detected."
           else
-            git commit -m "Update Throne routing profile"
+            git commit -m "Update routing profiles and keepalive"
             git push
           fi
