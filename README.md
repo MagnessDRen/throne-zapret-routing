@@ -1,24 +1,26 @@
 # Throne Zapret Routing
 
-Два удалённых профиля для Throne на основе официального [Proxy Russia Blocked](https://github.com/throneproj/routeprofiles).
+Четыре удалённых профиля для Throne на основе официальных [Proxy Russia Blocked и Bypass Russia](https://github.com/throneproj/routeprofiles).
 
 | Профиль | URL для импорта |
 | --- | --- |
 | Proxy Russia Blocked | [routing-original.json](https://raw.githubusercontent.com/MagnessDRen/throne-zapret-routing/main/routing-original.json) |
 | Proxy Russia Blocked + Zapret | [routing.json](https://raw.githubusercontent.com/MagnessDRen/throne-zapret-routing/main/routing.json) |
+| Bypass Russia | [bypass-russia-original.json](https://raw.githubusercontent.com/MagnessDRen/throne-zapret-routing/main/bypass-russia-original.json) |
+| Bypass Russia + Zapret | [bypass-russia.json](https://raw.githubusercontent.com/MagnessDRen/throne-zapret-routing/main/bypass-russia.json) |
 
-## Маршруты профиля с Zapret
+## Маршруты профилей с Zapret
 
 | Трафик | Куда направляется |
 | --- | --- |
 | DNS | `hijack-dns` |
 | YouTube и Discord | `direct` для работы через Zapret |
-| TikTok | `proxy` через `geosite-tiktok` |
+| TikTok | `proxy` через `geosite-tiktok` в Proxy Russia Blocked + Zapret, по правилам исходного профиля в Bypass Russia + Zapret |
 | GGsel и Plati | `proxy` для `ggsel.com`, `ggsel.net`, `plati.ru`, `plati.market` и их поддоменов |
 | Остальные правила официального профиля | Наследуются в исходном порядке |
-| Трафик без совпадения с правилами | `direct` |
+| Трафик без совпадения с правилами | `direct` в Proxy Russia Blocked, `proxy` в Bypass Russia |
 
-Пользовательские правила идут перед первым активным правилом PROXY, после обработки DNS. `plati.ru` перенаправляет на `plati.market`, поэтому правило охватывает оба домена. Видимость каталога и поисковую выдачу определяют сами площадки. [Plati.Market](https://plati.ru/) · [Оферта GGsel](https://ggsel.net/public-offer/)
+В Bypass Russia + Zapret обработка DNS и прямой маршрут для частных IP идут первыми. Правила YouTube, Discord и маркетплейсов проверяются до российских наборов GeoIP и GeoSite. В Proxy Russia Blocked + Zapret дополнительные правила проверяются после DNS и перед первым правилом PROXY для публичных адресов. Оба оригинала повторяют официальные профили. `plati.ru` перенаправляет на `plati.market`, поэтому правило охватывает оба домена. Видимость каталога и поисковую выдачу определяют сами площадки. [Plati.Market](https://plati.ru/) · [Оферта GGsel](https://ggsel.net/public-offer/)
 
 ## Импорт и автообновление
 
@@ -26,19 +28,25 @@
 
 Ссылки для быстрого импорта в Windows. Скопируйте нужную ссылку в `Win + R`, если протокол `throne://` зарегистрирован в системе.
 
-**Оба профиля**
+**Все четыре профиля**
+
+```text
+throne://remoteroute/aHR0cHM6Ly9yYXcuZ2l0aHVidXNlcmNvbnRlbnQuY29tL01hZ25lc3NEUmVuL3Rocm9uZS16YXByZXQtcm91dGluZy9tYWluL3JvdXRpbmctb3JpZ2luYWwuanNvbiNQcm94eSUyMFJ1c3NpYSUyMEJsb2NrZWQKaHR0cHM6Ly9yYXcuZ2l0aHVidXNlcmNvbnRlbnQuY29tL01hZ25lc3NEUmVuL3Rocm9uZS16YXByZXQtcm91dGluZy9tYWluL3JvdXRpbmcuanNvbiNQcm94eSUyMFJ1c3NpYSUyMEJsb2NrZWQlMjAlMkIlMjBaYXByZXQKaHR0cHM6Ly9yYXcuZ2l0aHVidXNlcmNvbnRlbnQuY29tL01hZ25lc3NEUmVuL3Rocm9uZS16YXByZXQtcm91dGluZy9tYWluL2J5cGFzcy1ydXNzaWEtb3JpZ2luYWwuanNvbiNCeXBhc3MlMjBSdXNzaWEKaHR0cHM6Ly9yYXcuZ2l0aHVidXNlcmNvbnRlbnQuY29tL01hZ25lc3NEUmVuL3Rocm9uZS16YXByZXQtcm91dGluZy9tYWluL2J5cGFzcy1ydXNzaWEuanNvbiNCeXBhc3MlMjBSdXNzaWElMjAlMkIlMjBaYXByZXQ
+```
+
+**Оба профиля Proxy Russia Blocked**
 
 ```text
 throne://remoteroute/aHR0cHM6Ly9yYXcuZ2l0aHVidXNlcmNvbnRlbnQuY29tL01hZ25lc3NEUmVuL3Rocm9uZS16YXByZXQtcm91dGluZy9tYWluL3JvdXRpbmctb3JpZ2luYWwuanNvbiNQcm94eSUyMFJ1c3NpYSUyMEJsb2NrZWQKaHR0cHM6Ly9yYXcuZ2l0aHVidXNlcmNvbnRlbnQuY29tL01hZ25lc3NEUmVuL3Rocm9uZS16YXByZXQtcm91dGluZy9tYWluL3JvdXRpbmcuanNvbiNQcm94eSUyMFJ1c3NpYSUyMEJsb2NrZWQlMjAlMkIlMjBaYXByZXQ
 ```
 
-**Оригинальный профиль**
+**Proxy Russia Blocked**
 
 ```text
 throne://remoteroute/aHR0cHM6Ly9yYXcuZ2l0aHVidXNlcmNvbnRlbnQuY29tL01hZ25lc3NEUmVuL3Rocm9uZS16YXByZXQtcm91dGluZy9tYWluL3JvdXRpbmctb3JpZ2luYWwuanNvbiNQcm94eSUyMFJ1c3NpYSUyMEJsb2NrZWQ
 ```
 
-**Профиль с Zapret**
+**Proxy Russia Blocked + Zapret**
 
 ```text
 throne://remoteroute/aHR0cHM6Ly9yYXcuZ2l0aHVidXNlcmNvbnRlbnQuY29tL01hZ25lc3NEUmVuL3Rocm9uZS16YXByZXQtcm91dGluZy9tYWluL3JvdXRpbmcuanNvbiNQcm94eSUyMFJ1c3NpYSUyMEJsb2NrZWQlMjAlMkIlMjBaYXByZXQ
@@ -48,7 +56,7 @@ throne://remoteroute/aHR0cHM6Ly9yYXcuZ2l0aHVidXNlcmNvbnRlbnQuY29tL01hZ25lc3NEUmV
 
 ## Как обновляется репозиторий
 
-GitHub Actions запускает тесты и генерацию каждые шесть часов и по кнопке **Run workflow** в основной ветке. Исходный URL задаёт переменная репозитория `UPSTREAM_URL`. Временные сетевые ошибки вызывают до двух повторных попыток. Если генерация завершается с ошибкой, workflow сохраняет опубликованные профили и показывает ошибку в Actions. Запись UTC-месяца в `keepalive.txt` может обновиться отдельно.
+GitHub Actions запускает тесты и генерацию каждые шесть часов и по кнопке **Run workflow** в основной ветке. Переменная репозитория `UPSTREAM_URL` задаёт источник Proxy Russia Blocked. Bypass Russia загружается из официального репозитория Throne без дополнительной настройки. Временные сетевые ошибки вызывают до двух повторных попыток. Если генерация завершается с ошибкой, workflow сохраняет все четыре опубликованных профиля и показывает ошибку в Actions. Запись UTC-месяца в `keepalive.txt` может обновиться отдельно.
 
 GitHub документирует отключение расписания после 60 дней без активности в публичном репозитории. Документация не уточняет, продлевают ли этот срок коммиты через `GITHUB_TOKEN`. [Документация GitHub](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule)
 

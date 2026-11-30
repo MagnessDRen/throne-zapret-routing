@@ -41,7 +41,10 @@ class RoutingUpdateTests(unittest.TestCase):
 
     def test_preserves_upstream_and_inserts_overrides_before_proxy(self):
         original = copy.deepcopy(self.profile)
-        zapret = update.patch_profile(self.profile)
+        zapret = update.patch_profile(
+            self.profile, "Blocked + Zapret", "direct",
+            [*update.ZAPRET_RULES, update.TIKTOK_RULE, update.MARKETPLACES_RULE],
+        )
         self.assertEqual(self.profile, original)
         self.assertEqual(zapret["rules"][:2] + zapret["rules"][6:], original["rules"])
         self.assertEqual(zapret["metadata"], original["metadata"])
@@ -61,16 +64,54 @@ class RoutingUpdateTests(unittest.TestCase):
         dns, resolve, proxy, reject = self.profile["rules"]
         for rules in ([proxy, dns], [resolve, proxy], [dns, {**proxy, "disabled": True}], [dns, reject], [dns, None]):
             with self.subTest(rules=rules), self.assertRaises(ValueError):
-                update.patch_profile({**self.profile, "rules": rules})
+                update.patch_profile({**self.profile, "rules": rules}, "Blocked + Zapret", "direct", [])
 
-    def test_invalid_output_cannot_replace_either_profile(self):
+    def test_main_generates_four_profiles_and_preserves_bypass_priorities(self):
+        dns = self.profile["rules"][0]
+        private = {"action": "route", "outbound": "direct", "ip_is_private": True}
+        russia = {"action": "route", "outbound": "direct", "rule_set": ["geosite-category-ru"]}
+        bypass = {
+            **self.profile, "name": "Bypass Russia", "default_outbound": "proxy",
+            "rules": [dns, private, russia],
+        }
         with tempfile.TemporaryDirectory() as directory:
             output = Path(directory)
-            filenames = ("routing.json", "routing-original.json")
+            with patch("update.Path.cwd", return_value=output), patch.dict(
+                "update.os.environ", {"UPSTREAM_URL": "https://example.org/blocked"}, clear=True
+            ), patch("update.download_profile", side_effect=[
+                json.dumps(self.profile).encode(), json.dumps(bypass).encode(),
+            ]) as download:
+                update.main()
+            download.assert_called_with(update.BYPASS_UPSTREAM_URL)
+            profiles = {
+                file.name: json.loads(file.read_bytes()) for file in output.glob("*.json")
+            }
+        self.assertEqual(set(profiles), {
+            "routing-original.json", "routing.json",
+            "bypass-russia-original.json", "bypass-russia.json",
+        })
+        self.assertEqual(profiles["routing-original.json"], self.profile)
+        self.assertEqual(profiles["bypass-russia-original.json"], bypass)
+        zapret = profiles["bypass-russia.json"]
+        self.assertEqual(zapret["name"], "Bypass Russia + Zapret")
+        self.assertEqual(zapret["default_outbound"], "proxy")
+        self.assertEqual(zapret["rules"], [
+            dns, private, *update.ZAPRET_RULES, update.MARKETPLACES_RULE, russia,
+        ])
+
+    def test_invalid_output_cannot_replace_any_profile(self):
+        with tempfile.TemporaryDirectory() as directory:
+            output = Path(directory)
+            filenames = (
+                "routing.json", "routing-original.json",
+                "bypass-russia-original.json", "bypass-russia.json",
+            )
             for filename in filenames:
                 (output / filename).write_bytes(b"last good profile")
             with self.assertRaises(ValueError):
-                update.write_profiles(output, self.profile, {"invalid": float("nan")})
+                profiles = dict.fromkeys(filenames, self.profile)
+                profiles["bypass-russia.json"] = {"invalid": float("nan")}
+                update.write_profiles(output, profiles)
             for filename in filenames:
                 self.assertEqual((output / filename).read_bytes(), b"last good profile")
 
