@@ -1,0 +1,33 @@
+{
+  "default_outbound": "proxy",
+  "kind": "throne-route-profile",
+  "name": "Bypass Russia",
+  "rules": [
+    {
+      "action": "hijack-dns",
+      "name": "imported rule #1",
+      "protocol": "dns",
+      "type": "custom"
+    },
+    {
+      "action": "route",
+      "ip_is_private": true,
+      "name": "imported rule #2",
+      "outbound": "direct",
+      "type": "custom"
+    },
+    {
+      "action": "route",
+      "name": "imported rule #3",
+      "outbound": "direct",
+      "rule_set": [
+        "geoip-ru",
+        "geosite-ru",
+        "geosite-category-ru",
+        "geosite-ru-available-only-inside"
+      ],
+      "type": "custom"
+    }
+  ],
+  "v": 1
+}

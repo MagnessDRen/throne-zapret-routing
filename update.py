@@ -10,8 +10,9 @@ from pathlib import Path
 
 
 ROUTE_LINK_PREFIX = "throne://route/"
+BYPASS_UPSTREAM_URL = "https://raw.githubusercontent.com/throneproj/routeprofiles/profile/Bypass_Russia"
 RETRYABLE_STATUS = {408, 429, 500, 502, 503, 504}
-CUSTOM_RULES = [
+ZAPRET_RULES = [
     {
         "action": "route",
         "name": "YouTube via Zapret",
@@ -26,21 +27,21 @@ CUSTOM_RULES = [
         "rule_set": ["geosite-discord"],
         "type": "custom",
     },
-    {
-        "action": "route",
-        "name": "TikTok via VPN",
-        "outbound": "proxy",
-        "rule_set": ["geosite-tiktok"],
-        "type": "custom",
-    },
-    {
-        "action": "route",
-        "name": "Marketplaces via VPN",
-        "outbound": "proxy",
-        "domain_suffix": ["ggsel.com", "ggsel.net", "plati.market", "plati.ru"],
-        "type": "custom",
-    },
 ]
+TIKTOK_RULE = {
+    "action": "route",
+    "name": "TikTok via VPN",
+    "outbound": "proxy",
+    "rule_set": ["geosite-tiktok"],
+    "type": "custom",
+}
+MARKETPLACES_RULE = {
+    "action": "route",
+    "name": "Marketplaces via VPN",
+    "outbound": "proxy",
+    "domain_suffix": ["ggsel.com", "ggsel.net", "plati.market", "plati.ru"],
+    "type": "custom",
+}
 
 
 def download_profile(source):
@@ -78,14 +79,15 @@ def decode_profile(data):
     return profile
 
 
-def patch_profile(profile):
-    if profile.get("default_outbound") != "direct":
-        raise ValueError("Upstream default outbound changed")
+def patch_profile(profile, name, default_outbound, custom_rules):
+    if profile.get("default_outbound") != default_outbound:
+        raise ValueError(f"{name}: upstream default outbound changed")
     rules = profile.get("rules")
     if not isinstance(rules, list) or not rules or not all(isinstance(rule, dict) for rule in rules):
         raise ValueError("Invalid or missing upstream rules")
 
-    first_proxy = None
+    competing_outbound = {"direct": "proxy", "proxy": "direct"}[default_outbound]
+    first_override = None
     last_dns = None
     for index, rule in enumerate(rules):
         if rule.get("disabled"):
@@ -93,23 +95,27 @@ def patch_profile(profile):
         action = rule.get("action", "route")
         if action == "hijack-dns":
             last_dns = index
-        if first_proxy is None and action == "route" and rule.get("outbound") == "proxy":
-            first_proxy = index
+        if (
+            first_override is None
+            and action == "route"
+            and rule.get("outbound") == competing_outbound
+            and rule.get("ip_is_private") is not True
+        ):
+            first_override = index
 
-    if first_proxy is None:
-        raise ValueError("Upstream proxy rules are missing")
-    if last_dns is None or last_dns >= first_proxy:
-        raise ValueError("Upstream DNS rules must precede the first proxy rule")
+    if first_override is None:
+        raise ValueError(f"{name}: upstream public {competing_outbound} rules are missing")
+    if last_dns is None or last_dns >= first_override:
+        raise ValueError(f"{name}: upstream DNS rules must precede public routing rules")
 
     return {
         **profile,
-        "name": "Proxy Russia Blocked + Zapret",
-        "rules": rules[:first_proxy] + CUSTOM_RULES + rules[first_proxy:],
+        "name": name,
+        "rules": rules[:first_override] + custom_rules + rules[first_override:],
     }
 
 
-def write_profiles(directory, original, zapret):
-    profiles = {"routing-original.json": original, "routing.json": zapret}
+def write_profiles(directory, profiles):
     with tempfile.TemporaryDirectory(dir=directory) as staging:
         for filename, profile in profiles.items():
             content = json.dumps(profile, indent=2, ensure_ascii=False, allow_nan=False)
@@ -120,10 +126,24 @@ def write_profiles(directory, original, zapret):
 
 
 def main():
-    original = decode_profile(download_profile(os.environ["UPSTREAM_URL"]))
-    zapret = patch_profile(original)
-    write_profiles(Path.cwd(), original, zapret)
-    print(f"Generated both profiles ({len(original['rules'])} upstream rules).")
+    blocked = decode_profile(download_profile(os.environ["UPSTREAM_URL"]))
+    bypass = decode_profile(download_profile(
+        os.environ.get("BYPASS_UPSTREAM_URL", BYPASS_UPSTREAM_URL)
+    ))
+    profiles = {
+        "routing-original.json": blocked,
+        "routing.json": patch_profile(
+            blocked, "Proxy Russia Blocked + Zapret", "direct",
+            [*ZAPRET_RULES, TIKTOK_RULE, MARKETPLACES_RULE],
+        ),
+        "bypass-russia-original.json": bypass,
+        "bypass-russia.json": patch_profile(
+            bypass, "Bypass Russia + Zapret", "proxy",
+            [*ZAPRET_RULES, MARKETPLACES_RULE],
+        ),
+    }
+    write_profiles(Path.cwd(), profiles)
+    print(f"Generated {len(profiles)} profiles.")
 
 
 if __name__ == "__main__":

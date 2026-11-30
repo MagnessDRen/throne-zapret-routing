@@ -1,0 +1,63 @@
+{
+  "default_outbound": "proxy",
+  "kind": "throne-route-profile",
+  "name": "Bypass Russia + Zapret",
+  "rules": [
+    {
+      "action": "hijack-dns",
+      "name": "imported rule #1",
+      "protocol": "dns",
+      "type": "custom"
+    },
+    {
+      "action": "route",
+      "ip_is_private": true,
+      "name": "imported rule #2",
+      "outbound": "direct",
+      "type": "custom"
+    },
+    {
+      "action": "route",
+      "name": "YouTube via Zapret",
+      "outbound": "direct",
+      "rule_set": [
+        "geosite-youtube"
+      ],
+      "type": "custom"
+    },
+    {
+      "action": "route",
+      "name": "Discord via Zapret",
+      "outbound": "direct",
+      "rule_set": [
+        "geosite-discord"
+      ],
+      "type": "custom"
+    },
+    {
+      "action": "route",
+      "name": "Marketplaces via VPN",
+      "outbound": "proxy",
+      "domain_suffix": [
+        "ggsel.com",
+        "ggsel.net",
+        "plati.market",
+        "plati.ru"
+      ],
+      "type": "custom"
+    },
+    {
+      "action": "route",
+      "name": "imported rule #3",
+      "outbound": "direct",
+      "rule_set": [
+        "geoip-ru",
+        "geosite-ru",
+        "geosite-category-ru",
+        "geosite-ru-available-only-inside"
+      ],
+      "type": "custom"
+    }
+  ],
+  "v": 1
+}
