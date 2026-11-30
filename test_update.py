@@ -43,12 +43,12 @@ class RoutingUpdateTests(unittest.TestCase):
         original = copy.deepcopy(self.profile)
         zapret = update.patch_profile(
             self.profile, "Blocked + Zapret", "direct",
-            [*update.ZAPRET_RULES, update.TIKTOK_RULE, update.MARKETPLACES_RULE],
+            [*update.ZAPRET_RULES, *update.SHARED_PROXY_RULES],
         )
         self.assertEqual(self.profile, original)
-        self.assertEqual(zapret["rules"][:2] + zapret["rules"][6:], original["rules"])
+        self.assertEqual(zapret["rules"][:2] + zapret["rules"][7:], original["rules"])
         self.assertEqual(zapret["metadata"], original["metadata"])
-        youtube, discord, tiktok, marketplaces = zapret["rules"][2:6]
+        youtube, discord, tiktok, marketplaces, streaming = zapret["rules"][2:7]
         for rule, name, outbound in (
             (youtube, "geosite-youtube", "direct"),
             (discord, "geosite-discord", "direct"),
@@ -59,6 +59,8 @@ class RoutingUpdateTests(unittest.TestCase):
         self.assertEqual(marketplaces["outbound"], "proxy")
         self.assertEqual(set(marketplaces["domain_suffix"]),
                          {"ggsel.net", "ggsel.com", "plati.ru", "plati.market"})
+        self.assertEqual(streaming["outbound"], "proxy")
+        self.assertEqual(set(streaming["rule_set"]), {"geosite-spotify", "geosite-netflix"})
 
     def test_rejects_missing_or_misordered_dns_and_disabled_proxy(self):
         dns, resolve, proxy, reject = self.profile["rules"]
@@ -90,14 +92,22 @@ class RoutingUpdateTests(unittest.TestCase):
             "routing-original.json", "routing.json",
             "bypass-russia-original.json", "bypass-russia.json",
         })
-        self.assertEqual(profiles["routing-original.json"], self.profile)
-        self.assertEqual(profiles["bypass-russia-original.json"], bypass)
-        zapret = profiles["bypass-russia.json"]
-        self.assertEqual(zapret["name"], "Bypass Russia + Zapret")
-        self.assertEqual(zapret["default_outbound"], "proxy")
-        self.assertEqual(zapret["rules"], [
-            dns, private, *update.ZAPRET_RULES, update.MARKETPLACES_RULE, russia,
-        ])
+        for base, original, customized in (
+            (self.profile, "routing-original.json", "routing.json"),
+            (bypass, "bypass-russia-original.json", "bypass-russia.json"),
+        ):
+            for filename, zapret_rules in (
+                (original, []), (customized, update.ZAPRET_RULES),
+            ):
+                with self.subTest(filename=filename):
+                    profile = profiles[filename]
+                    self.assertEqual(profile["default_outbound"], base["default_outbound"])
+                    self.assertEqual(profile["rules"], [
+                        *base["rules"][:2], *zapret_rules, *update.SHARED_PROXY_RULES,
+                        *base["rules"][2:],
+                    ])
+            self.assertEqual(profiles[original]["name"], base["name"])
+        self.assertEqual(profiles["bypass-russia.json"]["name"], "Bypass Russia + Zapret")
 
     def test_invalid_output_cannot_replace_any_profile(self):
         with tempfile.TemporaryDirectory() as directory:

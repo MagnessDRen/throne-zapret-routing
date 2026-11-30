@@ -11,6 +11,37 @@
     },
     {
       "action": "route",
+      "name": "TikTok via VPN",
+      "outbound": "proxy",
+      "rule_set": [
+        "geosite-tiktok"
+      ],
+      "type": "custom"
+    },
+    {
+      "action": "route",
+      "name": "Marketplaces via VPN",
+      "outbound": "proxy",
+      "domain_suffix": [
+        "ggsel.com",
+        "ggsel.net",
+        "plati.market",
+        "plati.ru"
+      ],
+      "type": "custom"
+    },
+    {
+      "action": "route",
+      "name": "Spotify and Netflix via VPN",
+      "outbound": "proxy",
+      "rule_set": [
+        "geosite-spotify",
+        "geosite-netflix"
+      ],
+      "type": "custom"
+    },
+    {
+      "action": "route",
       "name": "imported rule #2",
       "outbound": "proxy",
       "rule_set": [

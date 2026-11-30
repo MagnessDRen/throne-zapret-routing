@@ -9,18 +9,21 @@
 | Bypass Russia | [bypass-russia-original.json](https://raw.githubusercontent.com/MagnessDRen/throne-zapret-routing/main/bypass-russia-original.json) |
 | Bypass Russia + Zapret | [bypass-russia.json](https://raw.githubusercontent.com/MagnessDRen/throne-zapret-routing/main/bypass-russia.json) |
 
-## Маршруты профилей с Zapret
+## Маршруты четырёх профилей
 
 | Трафик | Куда направляется |
 | --- | --- |
 | DNS | `hijack-dns` |
-| YouTube и Discord | `direct` для работы через Zapret |
-| TikTok | `proxy` через `geosite-tiktok` в Proxy Russia Blocked + Zapret, по правилам исходного профиля в Bypass Russia + Zapret |
+| YouTube и Discord | `direct` в вариантах с Zapret, по правилам исходных профилей в базовых вариантах |
+| TikTok | `proxy` во всех четырёх профилях через `geosite-tiktok` |
 | GGsel и Plati | `proxy` для `ggsel.com`, `ggsel.net`, `plati.ru`, `plati.market` и их поддоменов |
+| Spotify и Netflix | `proxy` во всех четырёх профилях через `geosite-spotify` и `geosite-netflix` |
 | Остальные правила официального профиля | Наследуются в исходном порядке |
 | Трафик без совпадения с правилами | `direct` в Proxy Russia Blocked, `proxy` в Bypass Russia |
 
-В Bypass Russia + Zapret обработка DNS и прямой маршрут для частных IP идут первыми. Правила YouTube, Discord и маркетплейсов проверяются до российских наборов GeoIP и GeoSite. В Proxy Russia Blocked + Zapret дополнительные правила проверяются после DNS и перед первым правилом PROXY для публичных адресов. Оба оригинала повторяют официальные профили. `plati.ru` перенаправляет на `plati.market`, поэтому правило охватывает оба домена. Видимость каталога и поисковую выдачу определяют сами площадки. [Plati.Market](https://plati.ru/) · [Оферта GGsel](https://ggsel.net/public-offer/)
+Во всех четырёх профилях общие правила VPN идут после DNS и перед российскими наборами GeoIP и GeoSite. В обоих профилях Bypass Russia сначала проверяется также прямой маршрут для частных IP. Варианты с Zapret дополнительно направляют YouTube и Discord напрямую. Базовые варианты тоже содержат общие правила VPN и сохраняют свои исторические URL с суффиксом `-original.json`.
+
+`plati.ru` перенаправляет на `plati.market`, поэтому правило охватывает оба домена. Маршрут через VPN определяет выходной IP. Видимость каталога, поисковую выдачу и доступ к контенту определяют сами площадки. [Plati.Market](https://plati.ru/) · [Оферта GGsel](https://ggsel.net/public-offer/) · [Spotify](https://support.spotify.com/us/article/where-spotify-is-available/) · [Netflix](https://help.netflix.com/ru/node/14164)
 
 ## Импорт и автообновление
 

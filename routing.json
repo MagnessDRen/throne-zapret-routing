@@ -50,6 +50,16 @@
     },
     {
       "action": "route",
+      "name": "Spotify and Netflix via VPN",
+      "outbound": "proxy",
+      "rule_set": [
+        "geosite-spotify",
+        "geosite-netflix"
+      ],
+      "type": "custom"
+    },
+    {
+      "action": "route",
       "name": "imported rule #2",
       "outbound": "proxy",
       "rule_set": [
