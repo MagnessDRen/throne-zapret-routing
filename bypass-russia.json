@@ -1,7 +1,7 @@
 {
   "default_outbound": "proxy",
   "kind": "throne-route-profile",
-  "name": "Bypass Russia + Zapret",
+  "name": "Bypass Russia +Zapret",
   "rules": [
     {
       "action": "hijack-dns",

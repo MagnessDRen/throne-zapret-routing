@@ -42,7 +42,7 @@ class RoutingUpdateTests(unittest.TestCase):
     def test_preserves_upstream_and_inserts_overrides_before_proxy(self):
         original = copy.deepcopy(self.profile)
         zapret = update.patch_profile(
-            self.profile, "Blocked + Zapret", "direct",
+            self.profile, "Blocked +Zapret", "direct",
             [*update.ZAPRET_RULES, *update.SHARED_PROXY_RULES],
         )
         self.assertEqual(self.profile, original)
@@ -66,7 +66,7 @@ class RoutingUpdateTests(unittest.TestCase):
         dns, resolve, proxy, reject = self.profile["rules"]
         for rules in ([proxy, dns], [resolve, proxy], [dns, {**proxy, "disabled": True}], [dns, reject], [dns, None]):
             with self.subTest(rules=rules), self.assertRaises(ValueError):
-                update.patch_profile({**self.profile, "rules": rules}, "Blocked + Zapret", "direct", [])
+                update.patch_profile({**self.profile, "rules": rules}, "Blocked +Zapret", "direct", [])
 
     def test_main_generates_four_profiles_and_preserves_bypass_priorities(self):
         dns = self.profile["rules"][0]
@@ -107,7 +107,7 @@ class RoutingUpdateTests(unittest.TestCase):
                         *base["rules"][2:],
                     ])
             self.assertEqual(profiles[original]["name"], base["name"])
-        self.assertEqual(profiles["bypass-russia.json"]["name"], "Bypass Russia + Zapret")
+        self.assertEqual(profiles["bypass-russia.json"]["name"], "Bypass Russia +Zapret")
 
     def test_invalid_output_cannot_replace_any_profile(self):
         with tempfile.TemporaryDirectory() as directory:

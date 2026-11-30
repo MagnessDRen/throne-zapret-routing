@@ -143,14 +143,14 @@ def main():
             blocked, blocked["name"], "direct", SHARED_PROXY_RULES,
         ),
         "routing.json": patch_profile(
-            blocked, "Proxy Russia Blocked + Zapret", "direct",
+            blocked, "Proxy Russia Blocked +Zapret", "direct",
             [*ZAPRET_RULES, *SHARED_PROXY_RULES],
         ),
         "bypass-russia-original.json": patch_profile(
             bypass, bypass["name"], "proxy", SHARED_PROXY_RULES,
         ),
         "bypass-russia.json": patch_profile(
-            bypass, "Bypass Russia + Zapret", "proxy",
+            bypass, "Bypass Russia +Zapret", "proxy",
             [*ZAPRET_RULES, *SHARED_PROXY_RULES],
         ),
     }

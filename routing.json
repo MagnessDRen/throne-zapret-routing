@@ -1,7 +1,7 @@
 {
   "default_outbound": "direct",
   "kind": "throne-route-profile",
-  "name": "Proxy Russia Blocked + Zapret",
+  "name": "Proxy Russia Blocked +Zapret",
   "rules": [
     {
       "action": "hijack-dns",
