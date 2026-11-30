@@ -5,22 +5,25 @@
 | Профиль | URL для импорта |
 | --- | --- |
 | Proxy Russia Blocked | [routing-original.json](https://raw.githubusercontent.com/MagnessDRen/throne-zapret-routing/main/routing-original.json) |
-| Proxy Russia Blocked + Zapret | [routing.json](https://raw.githubusercontent.com/MagnessDRen/throne-zapret-routing/main/routing.json) |
+| Proxy Russia Blocked +Zapret | [routing.json](https://raw.githubusercontent.com/MagnessDRen/throne-zapret-routing/main/routing.json) |
 | Bypass Russia | [bypass-russia-original.json](https://raw.githubusercontent.com/MagnessDRen/throne-zapret-routing/main/bypass-russia-original.json) |
-| Bypass Russia + Zapret | [bypass-russia.json](https://raw.githubusercontent.com/MagnessDRen/throne-zapret-routing/main/bypass-russia.json) |
+| Bypass Russia +Zapret | [bypass-russia.json](https://raw.githubusercontent.com/MagnessDRen/throne-zapret-routing/main/bypass-russia.json) |
 
-## Маршруты профилей с Zapret
+## Маршруты четырёх профилей
 
 | Трафик | Куда направляется |
 | --- | --- |
 | DNS | `hijack-dns` |
-| YouTube и Discord | `direct` для работы через Zapret |
-| TikTok | `proxy` через `geosite-tiktok` в Proxy Russia Blocked + Zapret, по правилам исходного профиля в Bypass Russia + Zapret |
+| YouTube и Discord | `direct` в вариантах с Zapret, по правилам исходных профилей в базовых вариантах |
+| TikTok | `proxy` во всех четырёх профилях через `geosite-tiktok` |
 | GGsel и Plati | `proxy` для `ggsel.com`, `ggsel.net`, `plati.ru`, `plati.market` и их поддоменов |
+| Spotify и Netflix | `proxy` во всех четырёх профилях через `geosite-spotify` и `geosite-netflix` |
 | Остальные правила официального профиля | Наследуются в исходном порядке |
 | Трафик без совпадения с правилами | `direct` в Proxy Russia Blocked, `proxy` в Bypass Russia |
 
-В Bypass Russia + Zapret обработка DNS и прямой маршрут для частных IP идут первыми. Правила YouTube, Discord и маркетплейсов проверяются до российских наборов GeoIP и GeoSite. В Proxy Russia Blocked + Zapret дополнительные правила проверяются после DNS и перед первым правилом PROXY для публичных адресов. Оба оригинала повторяют официальные профили. `plati.ru` перенаправляет на `plati.market`, поэтому правило охватывает оба домена. Видимость каталога и поисковую выдачу определяют сами площадки. [Plati.Market](https://plati.ru/) · [Оферта GGsel](https://ggsel.net/public-offer/)
+Во всех четырёх профилях общие правила VPN идут после DNS и перед российскими наборами GeoIP и GeoSite. В обоих профилях Bypass Russia сначала проверяется также прямой маршрут для частных IP. Варианты с Zapret дополнительно направляют YouTube и Discord напрямую. Базовые варианты тоже содержат общие правила VPN и сохраняют свои исторические URL с суффиксом `-original.json`.
+
+`plati.ru` перенаправляет на `plati.market`, поэтому правило охватывает оба домена. Маршрут через VPN определяет выходной IP. Видимость каталога, поисковую выдачу и доступ к контенту определяют сами площадки. [Plati.Market](https://plati.ru/) · [Оферта GGsel](https://ggsel.net/public-offer/) · [Spotify](https://support.spotify.com/us/article/where-spotify-is-available/) · [Netflix](https://help.netflix.com/ru/node/14164)
 
 ## Импорт и автообновление
 
@@ -31,13 +34,13 @@
 **Все четыре профиля**
 
 ```text
-throne://remoteroute/aHR0cHM6Ly9yYXcuZ2l0aHVidXNlcmNvbnRlbnQuY29tL01hZ25lc3NEUmVuL3Rocm9uZS16YXByZXQtcm91dGluZy9tYWluL3JvdXRpbmctb3JpZ2luYWwuanNvbiNQcm94eSUyMFJ1c3NpYSUyMEJsb2NrZWQKaHR0cHM6Ly9yYXcuZ2l0aHVidXNlcmNvbnRlbnQuY29tL01hZ25lc3NEUmVuL3Rocm9uZS16YXByZXQtcm91dGluZy9tYWluL3JvdXRpbmcuanNvbiNQcm94eSUyMFJ1c3NpYSUyMEJsb2NrZWQlMjAlMkIlMjBaYXByZXQKaHR0cHM6Ly9yYXcuZ2l0aHVidXNlcmNvbnRlbnQuY29tL01hZ25lc3NEUmVuL3Rocm9uZS16YXByZXQtcm91dGluZy9tYWluL2J5cGFzcy1ydXNzaWEtb3JpZ2luYWwuanNvbiNCeXBhc3MlMjBSdXNzaWEKaHR0cHM6Ly9yYXcuZ2l0aHVidXNlcmNvbnRlbnQuY29tL01hZ25lc3NEUmVuL3Rocm9uZS16YXByZXQtcm91dGluZy9tYWluL2J5cGFzcy1ydXNzaWEuanNvbiNCeXBhc3MlMjBSdXNzaWElMjAlMkIlMjBaYXByZXQ
+throne://remoteroute/aHR0cHM6Ly9yYXcuZ2l0aHVidXNlcmNvbnRlbnQuY29tL01hZ25lc3NEUmVuL3Rocm9uZS16YXByZXQtcm91dGluZy9tYWluL3JvdXRpbmctb3JpZ2luYWwuanNvbiNQcm94eSUyMFJ1c3NpYSUyMEJsb2NrZWQKaHR0cHM6Ly9yYXcuZ2l0aHVidXNlcmNvbnRlbnQuY29tL01hZ25lc3NEUmVuL3Rocm9uZS16YXByZXQtcm91dGluZy9tYWluL3JvdXRpbmcuanNvbiNQcm94eSUyMFJ1c3NpYSUyMEJsb2NrZWQlMjArWmFwcmV0Cmh0dHBzOi8vcmF3LmdpdGh1YnVzZXJjb250ZW50LmNvbS9NYWduZXNzRFJlbi90aHJvbmUtemFwcmV0LXJvdXRpbmcvbWFpbi9ieXBhc3MtcnVzc2lhLW9yaWdpbmFsLmpzb24jQnlwYXNzJTIwUnVzc2lhCmh0dHBzOi8vcmF3LmdpdGh1YnVzZXJjb250ZW50LmNvbS9NYWduZXNzRFJlbi90aHJvbmUtemFwcmV0LXJvdXRpbmcvbWFpbi9ieXBhc3MtcnVzc2lhLmpzb24jQnlwYXNzJTIwUnVzc2lhJTIwK1phcHJldA
 ```
 
 **Оба профиля Proxy Russia Blocked**
 
 ```text
-throne://remoteroute/aHR0cHM6Ly9yYXcuZ2l0aHVidXNlcmNvbnRlbnQuY29tL01hZ25lc3NEUmVuL3Rocm9uZS16YXByZXQtcm91dGluZy9tYWluL3JvdXRpbmctb3JpZ2luYWwuanNvbiNQcm94eSUyMFJ1c3NpYSUyMEJsb2NrZWQKaHR0cHM6Ly9yYXcuZ2l0aHVidXNlcmNvbnRlbnQuY29tL01hZ25lc3NEUmVuL3Rocm9uZS16YXByZXQtcm91dGluZy9tYWluL3JvdXRpbmcuanNvbiNQcm94eSUyMFJ1c3NpYSUyMEJsb2NrZWQlMjAlMkIlMjBaYXByZXQ
+throne://remoteroute/aHR0cHM6Ly9yYXcuZ2l0aHVidXNlcmNvbnRlbnQuY29tL01hZ25lc3NEUmVuL3Rocm9uZS16YXByZXQtcm91dGluZy9tYWluL3JvdXRpbmctb3JpZ2luYWwuanNvbiNQcm94eSUyMFJ1c3NpYSUyMEJsb2NrZWQKaHR0cHM6Ly9yYXcuZ2l0aHVidXNlcmNvbnRlbnQuY29tL01hZ25lc3NEUmVuL3Rocm9uZS16YXByZXQtcm91dGluZy9tYWluL3JvdXRpbmcuanNvbiNQcm94eSUyMFJ1c3NpYSUyMEJsb2NrZWQlMjArWmFwcmV0
 ```
 
 **Proxy Russia Blocked**
@@ -46,10 +49,10 @@ throne://remoteroute/aHR0cHM6Ly9yYXcuZ2l0aHVidXNlcmNvbnRlbnQuY29tL01hZ25lc3NEUmV
 throne://remoteroute/aHR0cHM6Ly9yYXcuZ2l0aHVidXNlcmNvbnRlbnQuY29tL01hZ25lc3NEUmVuL3Rocm9uZS16YXByZXQtcm91dGluZy9tYWluL3JvdXRpbmctb3JpZ2luYWwuanNvbiNQcm94eSUyMFJ1c3NpYSUyMEJsb2NrZWQ
 ```
 
-**Proxy Russia Blocked + Zapret**
+**Proxy Russia Blocked +Zapret**
 
 ```text
-throne://remoteroute/aHR0cHM6Ly9yYXcuZ2l0aHVidXNlcmNvbnRlbnQuY29tL01hZ25lc3NEUmVuL3Rocm9uZS16YXByZXQtcm91dGluZy9tYWluL3JvdXRpbmcuanNvbiNQcm94eSUyMFJ1c3NpYSUyMEJsb2NrZWQlMjAlMkIlMjBaYXByZXQ
+throne://remoteroute/aHR0cHM6Ly9yYXcuZ2l0aHVidXNlcmNvbnRlbnQuY29tL01hZ25lc3NEUmVuL3Rocm9uZS16YXByZXQtcm91dGluZy9tYWluL3JvdXRpbmcuanNvbiNQcm94eSUyMFJ1c3NpYSUyMEJsb2NrZWQlMjArWmFwcmV0
 ```
 
 В обработчике системной ссылки Throne показывает общий флажок «Автообновление». В диалоге управления маршрутизацией при импорте из буфера флажок может остаться выключенным. В таком случае включите его в каждом добавленном профиле. Формат ссылки передаёт URL и имена профилей. [Парсер ссылок Throne](https://github.com/throneproj/Throne/blob/b8882a803d5a9d2b05146efbbd579bbbfd5b45d1/src/database/entities/RouteProfile.cpp#L854) · [Обработчик системной ссылки](https://github.com/throneproj/Throne/blob/b8882a803d5a9d2b05146efbbd579bbbfd5b45d1/src/ui/mainWindow/mainwindow_deeplink.cpp#L225) · [Импорт из буфера](https://github.com/throneproj/Throne/blob/b8882a803d5a9d2b05146efbbd579bbbfd5b45d1/src/ui/setting/dialog_manage_routes.cpp#L1064)

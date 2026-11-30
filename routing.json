@@ -1,7 +1,7 @@
 {
   "default_outbound": "direct",
   "kind": "throne-route-profile",
-  "name": "Proxy Russia Blocked + Zapret",
+  "name": "Proxy Russia Blocked +Zapret",
   "rules": [
     {
       "action": "hijack-dns",
@@ -45,6 +45,16 @@
         "ggsel.net",
         "plati.market",
         "plati.ru"
+      ],
+      "type": "custom"
+    },
+    {
+      "action": "route",
+      "name": "Spotify and Netflix via VPN",
+      "outbound": "proxy",
+      "rule_set": [
+        "geosite-spotify",
+        "geosite-netflix"
       ],
       "type": "custom"
     },

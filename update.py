@@ -42,6 +42,14 @@ MARKETPLACES_RULE = {
     "domain_suffix": ["ggsel.com", "ggsel.net", "plati.market", "plati.ru"],
     "type": "custom",
 }
+STREAMING_RULE = {
+    "action": "route",
+    "name": "Spotify and Netflix via VPN",
+    "outbound": "proxy",
+    "rule_set": ["geosite-spotify", "geosite-netflix"],
+    "type": "custom",
+}
+SHARED_PROXY_RULES = [TIKTOK_RULE, MARKETPLACES_RULE, STREAMING_RULE]
 
 
 def download_profile(source):
@@ -131,15 +139,19 @@ def main():
         os.environ.get("BYPASS_UPSTREAM_URL", BYPASS_UPSTREAM_URL)
     ))
     profiles = {
-        "routing-original.json": blocked,
-        "routing.json": patch_profile(
-            blocked, "Proxy Russia Blocked + Zapret", "direct",
-            [*ZAPRET_RULES, TIKTOK_RULE, MARKETPLACES_RULE],
+        "routing-original.json": patch_profile(
+            blocked, blocked["name"], "direct", SHARED_PROXY_RULES,
         ),
-        "bypass-russia-original.json": bypass,
+        "routing.json": patch_profile(
+            blocked, "Proxy Russia Blocked +Zapret", "direct",
+            [*ZAPRET_RULES, *SHARED_PROXY_RULES],
+        ),
+        "bypass-russia-original.json": patch_profile(
+            bypass, bypass["name"], "proxy", SHARED_PROXY_RULES,
+        ),
         "bypass-russia.json": patch_profile(
-            bypass, "Bypass Russia + Zapret", "proxy",
-            [*ZAPRET_RULES, MARKETPLACES_RULE],
+            bypass, "Bypass Russia +Zapret", "proxy",
+            [*ZAPRET_RULES, *SHARED_PROXY_RULES],
         ),
     }
     write_profiles(Path.cwd(), profiles)
