@@ -39,7 +39,7 @@ MARKETPLACES_RULE = {
     "action": "route",
     "name": "Marketplaces via VPN",
     "outbound": "proxy",
-    "domain_suffix": ["ggsel.com", "ggsel.net", "plati.market", "plati.ru"],
+    "domain_suffix": ["ggsel.com", "ggsel.net", "plati.io", "plati.market", "plati.ru"],
     "type": "custom",
 }
 STREAMING_RULE = {

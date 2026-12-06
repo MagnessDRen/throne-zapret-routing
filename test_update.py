@@ -58,7 +58,7 @@ class RoutingUpdateTests(unittest.TestCase):
             self.assertEqual(rule["rule_set"], [name])
         self.assertEqual(marketplaces["outbound"], "proxy")
         self.assertEqual(set(marketplaces["domain_suffix"]),
-                         {"ggsel.net", "ggsel.com", "plati.ru", "plati.market"})
+                         {"ggsel.net", "ggsel.com", "plati.io", "plati.ru", "plati.market"})
         self.assertEqual(streaming["outbound"], "proxy")
         self.assertEqual(set(streaming["rule_set"]), {"geosite-spotify", "geosite-netflix"})
 
