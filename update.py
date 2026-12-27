@@ -27,7 +27,21 @@ ZAPRET_RULES = [
         "rule_set": ["geosite-discord"],
         "type": "custom",
     },
+    {
+        "action": "route",
+        "name": "Discord voice servers via Zapret",
+        "outbound": "direct",
+        "ip_cidr": ["66.22.192.0/18", "138.128.140.240/28"],
+        "type": "custom",
+    },
 ]
+TELEGRAM_RULE = {
+    "action": "route",
+    "name": "Telegram via VPN",
+    "outbound": "proxy",
+    "rule_set": ["geoip-telegram", "geosite-telegram"],
+    "type": "custom",
+}
 TIKTOK_RULE = {
     "action": "route",
     "name": "TikTok via VPN",
@@ -49,7 +63,7 @@ STREAMING_RULE = {
     "rule_set": ["geosite-spotify", "geosite-netflix"],
     "type": "custom",
 }
-SHARED_PROXY_RULES = [TIKTOK_RULE, MARKETPLACES_RULE, STREAMING_RULE]
+SHARED_PROXY_RULES = [TELEGRAM_RULE, TIKTOK_RULE, MARKETPLACES_RULE, STREAMING_RULE]
 
 
 def download_profile(source):
@@ -95,31 +109,38 @@ def patch_profile(profile, name, default_outbound, custom_rules):
         raise ValueError("Invalid or missing upstream rules")
 
     competing_outbound = {"direct": "proxy", "proxy": "direct"}[default_outbound]
-    first_override = None
-    last_dns = None
+    first_public = None
+    last_dns = -1
+    last_local = -1
+    has_competing_route = False
     for index, rule in enumerate(rules):
         if rule.get("disabled"):
             continue
         action = rule.get("action", "route")
+        outbound = rule.get("outbound")
         if action == "hijack-dns":
             last_dns = index
-        if (
-            first_override is None
-            and action == "route"
-            and rule.get("outbound") == competing_outbound
-            and rule.get("ip_is_private") is not True
-        ):
-            first_override = index
+        elif action == "route" and outbound == "direct" and rule.get("ip_is_private") is True and not rule.get("invert"):
+            last_local = index
+        elif action in {"route", "reject", "bypass"}:
+            if first_public is None:
+                first_public = index
+            if action == "route" and outbound == competing_outbound:
+                has_competing_route = True
 
-    if first_override is None:
+    if not has_competing_route:
         raise ValueError(f"{name}: upstream public {competing_outbound} rules are missing")
-    if last_dns is None or last_dns >= first_override:
+    # Throne prepends sniff and DNS hijacking when it builds a non-raw
+    # profile. Older upstream exports may also have an explicit DNS rule.
+    if last_dns >= first_public:
         raise ValueError(f"{name}: upstream DNS rules must precede public routing rules")
+    if last_local >= first_public:
+        raise ValueError(f"{name}: upstream local network rules must precede public routing rules")
 
     return {
         **profile,
         "name": name,
-        "rules": rules[:first_override] + custom_rules + rules[first_override:],
+        "rules": rules[:first_public] + custom_rules + rules[first_public:],
     }
 
 

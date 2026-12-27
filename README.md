@@ -13,15 +13,15 @@
 
 | Трафик | Куда направляется |
 | --- | --- |
-| DNS | `hijack-dns` |
+| DNS | Throne добавляет `hijack-dns` при сборке обычного профиля. Явное правило из старых исходников сохраняется. |
 | YouTube и Discord | `direct` в вариантах с Zapret, по правилам исходных профилей в базовых вариантах |
-| TikTok | `proxy` во всех четырёх профилях через `geosite-tiktok` |
+| Telegram и TikTok | `proxy` во всех четырёх профилях через `geoip-telegram`, `geosite-telegram` и `geosite-tiktok` |
 | GGsel и Plati | `proxy` для `ggsel.com`, `ggsel.net`, `plati.ru`, `plati.market` и их поддоменов |
 | Spotify и Netflix | `proxy` во всех четырёх профилях через `geosite-spotify` и `geosite-netflix` |
 | Остальные правила официального профиля | Наследуются в исходном порядке |
 | Трафик без совпадения с правилами | `direct` в Proxy Russia Blocked, `proxy` в Bypass Russia |
 
-Во всех четырёх профилях общие правила VPN идут после DNS и перед российскими наборами GeoIP и GeoSite. В обоих профилях Bypass Russia сначала проверяется также прямой маршрут для частных IP. Варианты с Zapret дополнительно направляют YouTube и Discord напрямую. Базовые варианты тоже содержат общие правила VPN и сохраняют свои исторические URL с суффиксом `-original.json`.
+Throne помещает перехват DNS перед правилами профиля. В Bypass Russia прямой маршрут для локальной сети предшествует пользовательским исключениям. Во всех четырёх профилях исключения идут перед общими правилами российских сайтов. Варианты с Zapret направляют напрямую YouTube, домены Discord и IP его голосовых серверов. Базовые варианты сохраняют URL с суффиксом `-original.json`. [Сборка маршрутов в Throne 1.4.7](https://github.com/throneproj/Throne/blob/1.4.7/src/configs/generate_route.cpp#L365-L401)
 
 `plati.ru` перенаправляет на `plati.market`, поэтому правило охватывает оба домена. Маршрут через VPN определяет выходной IP. Видимость каталога, поисковую выдачу и доступ к контенту определяют сами площадки. [Plati.Market](https://plati.ru/) · [Оферта GGsel](https://ggsel.net/public-offer/) · [Spotify](https://support.spotify.com/us/article/where-spotify-is-available/) · [Netflix](https://help.netflix.com/ru/node/14164)
 

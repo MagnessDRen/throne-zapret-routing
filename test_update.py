@@ -10,6 +10,9 @@ from unittest.mock import MagicMock, patch
 import update
 
 
+FIXTURES = Path(__file__).with_name("fixtures")
+
+
 class RoutingUpdateTests(unittest.TestCase):
     def setUp(self):
         self.profile = {
@@ -46,9 +49,9 @@ class RoutingUpdateTests(unittest.TestCase):
             [*update.ZAPRET_RULES, *update.SHARED_PROXY_RULES],
         )
         self.assertEqual(self.profile, original)
-        self.assertEqual(zapret["rules"][:2] + zapret["rules"][7:], original["rules"])
+        self.assertEqual(zapret["rules"][:2] + zapret["rules"][9:], original["rules"])
         self.assertEqual(zapret["metadata"], original["metadata"])
-        youtube, discord, tiktok, marketplaces, streaming = zapret["rules"][2:7]
+        youtube, discord, discord_voice, telegram, tiktok, marketplaces, streaming = zapret["rules"][2:9]
         for rule, name, outbound in (
             (youtube, "geosite-youtube", "direct"),
             (discord, "geosite-discord", "direct"),
@@ -61,12 +64,67 @@ class RoutingUpdateTests(unittest.TestCase):
                          {"ggsel.net", "ggsel.com", "plati.io", "plati.ru", "plati.market"})
         self.assertEqual(streaming["outbound"], "proxy")
         self.assertEqual(set(streaming["rule_set"]), {"geosite-spotify", "geosite-netflix"})
+        self.assertEqual(discord_voice["outbound"], "direct")
+        self.assertEqual(telegram["outbound"], "proxy")
+        self.assertEqual(set(telegram["rule_set"]), {"geoip-telegram", "geosite-telegram"})
 
-    def test_rejects_missing_or_misordered_dns_and_disabled_proxy(self):
+    def test_rejects_misordered_dns_missing_public_proxy_and_disabled_proxy(self):
         dns, resolve, proxy, reject = self.profile["rules"]
-        for rules in ([proxy, dns], [resolve, proxy], [dns, {**proxy, "disabled": True}], [dns, reject], [dns, None]):
+        for rules in ([proxy, dns], [dns, {**proxy, "disabled": True}], [dns, reject], [dns, None]):
             with self.subTest(rules=rules), self.assertRaises(ValueError):
                 update.patch_profile({**self.profile, "rules": rules}, "Blocked +Zapret", "direct", [])
+
+    def test_inserts_before_public_route_even_when_it_uses_the_default_outbound(self):
+        resolve, proxy = self.profile["rules"][1:3]
+        direct = {"action": "route", "outbound": "direct", "rule_set": ["geosite-telegram"]}
+        rules = [resolve, direct, proxy]
+        patched = update.patch_profile(
+            {**self.profile, "rules": rules}, "Blocked", "direct", [update.TELEGRAM_RULE],
+        )
+        self.assertEqual(patched["rules"], [resolve, update.TELEGRAM_RULE, direct, proxy])
+
+    def test_rejects_a_local_network_rule_after_a_public_route(self):
+        public = self.profile["rules"][2]
+        local = {"action": "route", "outbound": "direct", "ip_is_private": True}
+        with self.assertRaisesRegex(ValueError, "local network rules"):
+            update.patch_profile(
+                {**self.profile, "rules": [public, local]}, "Blocked", "direct", [update.TELEGRAM_RULE],
+            )
+
+    def test_generates_from_both_dns_less_upstream_exports(self):
+        blocked_data = (FIXTURES / "Proxy_Russia_Blocked.36b5533").read_bytes()
+        bypass_data = (FIXTURES / "Bypass_Russia.36b5533").read_bytes()
+        blocked = update.decode_profile(blocked_data)
+        bypass = update.decode_profile(bypass_data)
+        for profile in (blocked, bypass):
+            self.assertFalse(any(rule["action"] == "hijack-dns" for rule in profile["rules"]))
+
+        with tempfile.TemporaryDirectory() as directory:
+            output = Path(directory)
+            with patch("update.Path.cwd", return_value=output), patch.dict(
+                "update.os.environ", {"UPSTREAM_URL": "https://example.org/blocked"}, clear=True,
+            ), patch("update.download_profile", side_effect=[blocked_data, bypass_data]):
+                update.main()
+            generated = {path.name: json.loads(path.read_bytes()) for path in output.glob("*.json")}
+
+        voice_proxy = blocked["rules"][1]
+        self.assertEqual(voice_proxy["outbound"], "proxy")
+        self.assertEqual(update.ZAPRET_RULES[2]["ip_cidr"], voice_proxy["ip_cidr"])
+        local, russia_only, blocked_sites, russia = bypass["rules"]
+        self.assertTrue(local["ip_is_private"])
+        self.assertIn("home.arpa", local["domain_suffix"])
+        self.assertEqual(local["outbound"], "direct")
+        self.assertEqual([russia_only["outbound"], blocked_sites["outbound"], russia["outbound"]],
+                         ["direct", "proxy", "direct"])
+        self.assertEqual(
+            {filename: profile["rules"] for filename, profile in generated.items()},
+            {
+                "routing-original.json": [*update.SHARED_PROXY_RULES, *blocked["rules"]],
+                "routing.json": [*update.ZAPRET_RULES, *update.SHARED_PROXY_RULES, *blocked["rules"]],
+                "bypass-russia-original.json": [local, *update.SHARED_PROXY_RULES, *bypass["rules"][1:]],
+                "bypass-russia.json": [local, *update.ZAPRET_RULES, *update.SHARED_PROXY_RULES, *bypass["rules"][1:]],
+            },
+        )
 
     def test_main_generates_four_profiles_and_preserves_bypass_priorities(self):
         dns = self.profile["rules"][0]
