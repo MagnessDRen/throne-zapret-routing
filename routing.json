@@ -4,12 +4,6 @@
   "name": "Proxy Russia Blocked +Zapret",
   "rules": [
     {
-      "action": "hijack-dns",
-      "name": "imported rule #1",
-      "protocol": "dns",
-      "type": "custom"
-    },
-    {
       "action": "route",
       "name": "YouTube via Zapret",
       "outbound": "direct",
@@ -24,6 +18,26 @@
       "outbound": "direct",
       "rule_set": [
         "geosite-discord"
+      ],
+      "type": "custom"
+    },
+    {
+      "action": "route",
+      "name": "Discord voice servers via Zapret",
+      "outbound": "direct",
+      "ip_cidr": [
+        "66.22.192.0/18",
+        "138.128.140.240/28"
+      ],
+      "type": "custom"
+    },
+    {
+      "action": "route",
+      "name": "Telegram via VPN",
+      "outbound": "proxy",
+      "rule_set": [
+        "geoip-telegram",
+        "geosite-telegram"
       ],
       "type": "custom"
     },
@@ -61,12 +75,22 @@
     },
     {
       "action": "route",
-      "name": "imported rule #2",
+      "name": "Sites blocked in Russia",
       "outbound": "proxy",
       "rule_set": [
         "geoip-ru-blocked",
         "geosite-ru-blocked"
       ],
+      "type": "custom"
+    },
+    {
+      "action": "route",
+      "ip_cidr": [
+        "66.22.192.0/18",
+        "138.128.140.240/28"
+      ],
+      "name": "Discord voice servers",
+      "outbound": "proxy",
       "type": "custom"
     }
   ],
