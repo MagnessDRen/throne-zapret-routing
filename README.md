@@ -14,12 +14,16 @@
 | Трафик | Куда направляется |
 | --- | --- |
 | DNS | Throne добавляет `hijack-dns` при сборке обычного профиля. Явное правило из старых исходников сохраняется. |
+| Antigravity | В Windows процессы Antigravity.exe, language_server.exe, language_server_windows_x64.exe и agy.exe идут через VPN даже при обращении к YouTube. Правило охватывает и одноимённые процессы других программ. |
+| Google | Домены Google, API и адреса из geoip-google идут через VPN. В вариантах +Zapret распознанные домены YouTube имеют приоритет для остальных приложений. |
 | YouTube и Discord | `direct` в вариантах с Zapret, по правилам исходных профилей в базовых вариантах |
 | Telegram и TikTok | `proxy` во всех четырёх профилях через `geoip-telegram`, `geosite-telegram` и `geosite-tiktok` |
 | GGsel и Plati | `proxy` для `ggsel.com`, `ggsel.net`, `plati.ru`, `plati.market` и их поддоменов |
 | Spotify и Netflix | `proxy` во всех четырёх профилях через `geosite-spotify` и `geosite-netflix` |
 | Остальные правила официального профиля | Наследуются в исходном порядке |
 | Трафик без совпадения с правилами | `direct` в Proxy Russia Blocked, `proxy` в Bypass Russia |
+
+Запустите Zapret отдельно. Проверьте в журнале Throne, что видео с googlevideo.com идёт напрямую, а accounts.google.com и запросы Antigravity идут через proxy. Общая авторизация Google остаётся на VPN. Если домен скрыт, общий IP Google может отправить видео через VPN. Набор geoip-google также может затронуть сторонние сайты на инфраструктуре Google. Для неизвестных адресов предпочтителен Bypass Russia +Zapret с маршрутом proxy по умолчанию. Профиль не переключает системный DNS и не защищает соединения вне Throne.
 
 Throne помещает перехват DNS перед правилами профиля. В Bypass Russia прямой маршрут для локальной сети предшествует пользовательским исключениям. Во всех четырёх профилях исключения идут перед общими правилами российских сайтов. Варианты с Zapret направляют напрямую YouTube, домены Discord и IP его голосовых серверов. Базовые варианты сохраняют URL с суффиксом `-original.json`. [Сборка маршрутов в Throne 1.4.7](https://github.com/throneproj/Throne/blob/1.4.7/src/configs/generate_route.cpp#L365-L401)
 
