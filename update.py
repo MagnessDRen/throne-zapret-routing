@@ -12,6 +12,33 @@ from pathlib import Path
 ROUTE_LINK_PREFIX = "throne://route/"
 BYPASS_UPSTREAM_URL = "https://raw.githubusercontent.com/throneproj/routeprofiles/profile/Bypass_Russia"
 RETRYABLE_STATUS = {408, 429, 500, 502, 503, 504}
+ANTIGRAVITY_RULE = {
+    "action": "route",
+    "name": "Antigravity via VPN",
+    "outbound": "proxy",
+    "process_name": ["Antigravity.exe", "language_server.exe", "language_server_windows_x64.exe", "agy.exe"],
+    "type": "custom",
+}
+GOOGLE_RULES = [
+    {
+        "action": "route",
+        "name": "Google APIs and Antigravity via VPN",
+        "outbound": "proxy",
+        "domain_suffix": [
+            "google", "google.com", "google.ru", "googleapis.com", "googleusercontent.com",
+            "gstatic.com", "googleapis.cn", "google.dev", "googlecloud.com", "gvt1.com",
+            "googlevideo.com", "youtube.com", "youtu.be", "ytimg.com",
+        ],
+        "type": "custom",
+    },
+    {
+        "action": "route",
+        "name": "Google domains and IPs via VPN",
+        "outbound": "proxy",
+        "rule_set": ["geosite-google", "geoip-google"],
+        "type": "custom",
+    },
+]
 ZAPRET_RULES = [
     {
         "action": "route",
@@ -63,7 +90,7 @@ STREAMING_RULE = {
     "rule_set": ["geosite-spotify", "geosite-netflix"],
     "type": "custom",
 }
-SHARED_PROXY_RULES = [TELEGRAM_RULE, TIKTOK_RULE, MARKETPLACES_RULE, STREAMING_RULE]
+SHARED_PROXY_RULES = [*GOOGLE_RULES, TELEGRAM_RULE, TIKTOK_RULE, MARKETPLACES_RULE, STREAMING_RULE]
 
 
 def download_profile(source):
@@ -140,7 +167,7 @@ def patch_profile(profile, name, default_outbound, custom_rules):
     return {
         **profile,
         "name": name,
-        "rules": rules[:first_public] + custom_rules + rules[first_public:],
+        "rules": rules[:first_public] + [ANTIGRAVITY_RULE] + custom_rules + rules[first_public:],
     }
 
 

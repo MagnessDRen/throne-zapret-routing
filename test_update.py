@@ -49,9 +49,15 @@ class RoutingUpdateTests(unittest.TestCase):
             [*update.ZAPRET_RULES, *update.SHARED_PROXY_RULES],
         )
         self.assertEqual(self.profile, original)
-        self.assertEqual(zapret["rules"][:2] + zapret["rules"][9:], original["rules"])
+        self.assertEqual(zapret["rules"][:2] + zapret["rules"][12:], original["rules"])
         self.assertEqual(zapret["metadata"], original["metadata"])
-        youtube, discord, discord_voice, telegram, tiktok, marketplaces, streaming = zapret["rules"][2:9]
+        agent, youtube, discord, discord_voice, domains, google, telegram, tiktok, marketplaces, streaming = zapret["rules"][2:12]
+        self.assertEqual(agent["outbound"], "proxy")
+        self.assertTrue({"Antigravity.exe", "language_server.exe", "agy.exe"} <= set(agent["process_name"]))
+        self.assertEqual(domains["outbound"], "proxy")
+        self.assertTrue({"googleapis.com", "google.com", "google"} <= set(domains["domain_suffix"]))
+        self.assertEqual(google["outbound"], "proxy")
+        self.assertEqual(set(google["rule_set"]), {"geoip-google", "geosite-google"})
         for rule, name, outbound in (
             (youtube, "geosite-youtube", "direct"),
             (discord, "geosite-discord", "direct"),
@@ -81,7 +87,7 @@ class RoutingUpdateTests(unittest.TestCase):
         patched = update.patch_profile(
             {**self.profile, "rules": rules}, "Blocked", "direct", [update.TELEGRAM_RULE],
         )
-        self.assertEqual(patched["rules"], [resolve, update.TELEGRAM_RULE, direct, proxy])
+        self.assertEqual(patched["rules"], [resolve, update.ANTIGRAVITY_RULE, update.TELEGRAM_RULE, direct, proxy])
 
     def test_rejects_a_local_network_rule_after_a_public_route(self):
         public = self.profile["rules"][2]
@@ -119,10 +125,10 @@ class RoutingUpdateTests(unittest.TestCase):
         self.assertEqual(
             {filename: profile["rules"] for filename, profile in generated.items()},
             {
-                "routing-original.json": [*update.SHARED_PROXY_RULES, *blocked["rules"]],
-                "routing.json": [*update.ZAPRET_RULES, *update.SHARED_PROXY_RULES, *blocked["rules"]],
-                "bypass-russia-original.json": [local, *update.SHARED_PROXY_RULES, *bypass["rules"][1:]],
-                "bypass-russia.json": [local, *update.ZAPRET_RULES, *update.SHARED_PROXY_RULES, *bypass["rules"][1:]],
+                "routing-original.json": [update.ANTIGRAVITY_RULE, *update.SHARED_PROXY_RULES, *blocked["rules"]],
+                "routing.json": [update.ANTIGRAVITY_RULE, *update.ZAPRET_RULES, *update.SHARED_PROXY_RULES, *blocked["rules"]],
+                "bypass-russia-original.json": [local, update.ANTIGRAVITY_RULE, *update.SHARED_PROXY_RULES, *bypass["rules"][1:]],
+                "bypass-russia.json": [local, update.ANTIGRAVITY_RULE, *update.ZAPRET_RULES, *update.SHARED_PROXY_RULES, *bypass["rules"][1:]],
             },
         )
 
@@ -161,7 +167,7 @@ class RoutingUpdateTests(unittest.TestCase):
                     profile = profiles[filename]
                     self.assertEqual(profile["default_outbound"], base["default_outbound"])
                     self.assertEqual(profile["rules"], [
-                        *base["rules"][:2], *zapret_rules, *update.SHARED_PROXY_RULES,
+                        *base["rules"][:2], update.ANTIGRAVITY_RULE, *zapret_rules, *update.SHARED_PROXY_RULES,
                         *base["rules"][2:],
                     ])
             self.assertEqual(profiles[original]["name"], base["name"])
